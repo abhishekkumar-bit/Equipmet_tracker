@@ -85,12 +85,14 @@ const stationDoc = s => ({
 
 async function ensureAdmin() {
   if (await User.estimatedDocumentCount() > 0) return;
+  const fromEnv = Boolean(process.env.ADMIN_PASSWORD);
   const password = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
   await User.create({ name: 'Administrator', username: 'admin', usernameKey: 'admin', passwordHash: hashPassword(password), role: 'admin' });
   console.log('\n==============================================');
   console.log(' First admin account created');
   console.log('   username: admin');
-  console.log(`   password: ${password}`);
+  // A password you chose in .env is never written to the logs; only a generated one is shown (once).
+  console.log(fromEnv ? '   password: the ADMIN_PASSWORD from .env' : `   password: ${password}`);
   console.log(' Log in and change it under "My account".');
   console.log('==============================================\n');
 }

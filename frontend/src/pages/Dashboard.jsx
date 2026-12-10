@@ -19,10 +19,9 @@ function ItemCard({ s: raw }) {
   const s = { ...raw, in_field: raw.with_staff + raw.installed };
   const link = params => `/inventory?${qs({ type: s.id, ...params })}`;
   return (
-    <section className={`card item-card ${s.low ? 'low' : ''}`}>
+    <section className="card item-card">
       <div className="item-head">
         <Link to={link({})} className="item-name">{s.name}</Link>
-        {s.low && <Chip cls="c-bad">Low stock</Chip>}
       </div>
       <div className="item-total">
         <span className="big">{s.total}</span>
@@ -46,7 +45,6 @@ function ItemCard({ s: raw }) {
       <div className="item-foot">
         <span>
           Min. stock <b>{s.min_stock || '—'}</b>
-          {s.low && <span className="bad"> · only {s.store_working} working in store</span>}
         </span>
         {s.scrapped > 0 && <Link to={link({ status: 'Scrapped' })}>{s.scrapped} scrapped</Link>}
       </div>
@@ -117,7 +115,6 @@ export default function Dashboard() {
         const types = d.summary;
         const sum = k => types.reduce((a, s) => a + s[k], 0);
         const alerts = [
-          ...types.filter(s => s.low).map(s => ['bad', `Low stock: ${s.name}. Only ${s.store_working} working in store (minimum ${s.min_stock}).`]),
           ...(d.overdue.length ? [['warn', `${d.overdue.length} unit(s) at a repair centre for more than ${d.alertDays} days.`]] : []),
           ...(sum('store_faulty') ? [['warn', `${sum('store_faulty')} faulty unit(s) in store. Send them for repair.`]] : []),
         ];
@@ -125,7 +122,7 @@ export default function Dashboard() {
           <>
             {alerts.length
               ? <div className="alerts">{alerts.map(([k, m]) => <div key={m} className={`alert ${k}`}>{m}</div>)}</div>
-              : <div className="alert ok">All good: stock is above minimum and no repairs are overdue.</div>}
+              : <div className="alert ok">All good: no faulty units waiting in store and no repairs are overdue.</div>}
 
             <h2 className="section-title">Stock by item <span className="muted">· {sum('total')} units</span></h2>
             <div className="item-cards">
