@@ -12,16 +12,9 @@ import Masters from './pages/Masters.jsx';
 import Users from './pages/Users.jsx';
 import Account from './pages/Account.jsx';
 
-// First load (checking the login): the lens mark breathing on the indigo background.
+// First load (checking the login).
 const Splash = () => (
-  <div className="splash" role="status">
-    <svg className="lens big" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="12.5" className="lens-ring" />
-      <circle cx="16" cy="16" r="7.5" className="lens-iris" />
-      <circle cx="16" cy="16" r="3" className="lens-pupil" />
-    </svg>
-    <span className="visually-hidden">Loading…</span>
-  </div>
+  <div className="splash" role="status">Loading…</div>
 );
 
 function RequireLogin() {

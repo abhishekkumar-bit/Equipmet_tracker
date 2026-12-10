@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context.jsx';
 import { api } from '../lib/api.js';
@@ -15,37 +14,17 @@ const COLS = [
   ['under_repair', 'Under repair', 'seg-repair', { status: 'Under Repair' }],
 ];
 
-// One big card per item type: total, where the units are (bar + list), minimum stock.
-// Counts from 0 up to n once, when the dashboard opens (skipped when the user prefers less motion).
-function useCountUp(n, ms = 900) {
-  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const [v, setV] = useState(reduce ? n : 0);
-  useEffect(() => {
-    if (reduce || !n) { setV(n); return undefined; }
-    let raf, start;
-    const tick = t => {
-      start ??= t;
-      const p = Math.min(1, (t - start) / ms);
-      setV(Math.round(n * (1 - (1 - p) ** 3))); // ease-out
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [n, ms, reduce]);
-  return v;
-}
-
-function ItemCard({ s: raw, index }) {
+// One card per item type: total, and where the units are (bar + list).
+function ItemCard({ s: raw }) {
   const s = { ...raw, in_field: raw.with_staff + raw.installed };
-  const shown = useCountUp(s.total);
   const link = params => `/inventory?${qs({ type: s.id, ...params })}`;
   return (
-    <section className="card item-card" style={{ '--i': index }}>
+    <section className="card item-card">
       <div className="item-head">
         <Link to={link({})} className="item-name">{s.name}</Link>
       </div>
       <div className="item-total">
-        <span className="big">{shown}</span>
+        <span className="big">{s.total}</span>
         <span className="muted">units in use</span>
       </div>
 
@@ -146,7 +125,7 @@ export default function Dashboard() {
 
             <h2 className="section-title">Stock by item <span className="muted">· {sum('total')} units</span></h2>
             <div className="item-cards">
-              {types.map((s, i) => <ItemCard key={s.id} s={s} index={i} />)}
+              {types.map(s => <ItemCard key={s.id} s={s} />)}
             </div>
 
             <div className="grid-2 featured-row">

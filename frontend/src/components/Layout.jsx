@@ -17,13 +17,12 @@ const NAV = [
   { to: '/account', label: 'My account', icon: 'account' },
 ];
 
-// The brand mark: a camera lens.
+// The brand mark: a plain square with a camera aperture.
 const Lens = () => (
   <svg className="lens" viewBox="0 0 32 32" aria-hidden="true">
-    <circle cx="16" cy="16" r="12.5" className="lens-ring" />
-    <circle cx="16" cy="16" r="7.5" className="lens-iris" />
-    <circle cx="16" cy="16" r="3" className="lens-pupil" />
-    <circle cx="19.5" cy="12.5" r="1.4" className="lens-glint" />
+    <rect width="32" height="32" rx="6" className="lens-ring" />
+    <circle cx="16" cy="16" r="7" className="lens-iris" />
+    <circle cx="16" cy="16" r="2.6" className="lens-pupil" />
   </svg>
 );
 
@@ -68,10 +67,7 @@ export default function Layout() {
         <nav className={`sidebar ${open ? 'open' : ''}`} aria-label="Main">
           <div className="brand">
             <Lens />
-            <div>
-              <div className="brand-name">Equipment Tracker</div>
-              <div className="brand-sub">Cameras, POE switches and UPS</div>
-            </div>
+            <div className="brand-name">Equipment Tracker</div>
           </div>
           <div className="nav-list">
             {NAV.filter(n => !n.admin || isAdmin).map(n => (n.section
