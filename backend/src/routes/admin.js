@@ -199,12 +199,11 @@ r.post('/replacements', async (req, res) => {
 
 // ---------------------------------------------------------------- item types
 
-const minStock = v => Math.max(0, Math.floor(Number(v) || 0));
 
 const typeFields = b => {
   const name = str(b?.name, { max: 60, required: true, name: 'Name' });
   return {
-    name, nameKey: name.toUpperCase(), minStock: minStock(b?.min_stock),
+    name, nameKey: name.toUpperCase(),
     brand: str(b?.brand, { max: 80, name: 'Brand' }), model: str(b?.model, { max: 80, name: 'Model' }),
   };
 };

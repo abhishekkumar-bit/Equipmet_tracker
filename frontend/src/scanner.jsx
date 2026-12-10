@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { api } from './lib/api.js';
 import { createScanDetector } from './lib/scanDetect.js';
+import Icon from './components/Icon.jsx';
 
 // Barcode readers (USB / Bluetooth / 2.4 GHz "keyboard wedge" readers) type the code very fast and
 // usually press Enter at the end; lib/scanDetect.js tells that apart from a person typing.
@@ -89,8 +90,9 @@ export function ScanIndicator() {
   return (
     <div className={`scan-indicator ${flash ? 'flash' : ''}`}
       title="Barcode reader: scan anywhere (outside a text box) to open or add a unit">
-      <span className="scan-icon" aria-hidden="true">▌▍▌▎▌</span>
-      <span className="scan-text">{flash && last ? last.code : 'Scanner ready'}</span>
+      <span className="scan-dot" aria-hidden="true" />
+      <Icon name="scan" size={16} />
+      <span className="scan-text" aria-live="polite">{flash && last ? last.code : 'Scanner ready'}</span>
     </div>
   );
 }

@@ -16,7 +16,7 @@ const NOT_RECORDED = { $in: [null, '', 'Not recorded'] };
 
 async function main() {
   await connect();
-  for (const [name, , brand, model] of ITEM_TYPES) {
+  for (const [name, brand, model] of ITEM_TYPES) {
     const t = await ItemType.findOne({ nameKey: name.toUpperCase() });
     if (!t) { console.log(`${name}: item type not found, skipped`); continue; }
     const n = await Unit.countDocuments({ itemType: t._id, model: NOT_RECORDED });

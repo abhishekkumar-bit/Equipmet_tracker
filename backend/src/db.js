@@ -46,19 +46,19 @@ async function getSetting(key, fallback) {
 }
 const setSetting = (key, value) => Setting.updateOne({ _id: key }, { $set: { value } }, { upsert: true });
 
-// [name, minimum stock, standard brand, standard model]
+// [name, standard brand, standard model]
 const ITEM_TYPES = [
-  ['Dome Camera', 10, 'CP Plus', 'CP-UNC-V21L5C-VMD-LQ'],
-  ['Bullet Camera', 2, 'CP Plus', 'CP-UNC-TC21L5C-VMD-LQ'],
-  ['POE Switch', 2, 'CP Plus', 'CP-ANW-GPM24G4F4-N40'],
-  ['UPS', 2, 'Prostarm', 'CH2XS'],
+  ['Dome Camera', 'CP Plus', 'CP-UNC-V21L5C-VMD-LQ'],
+  ['Bullet Camera', 'CP Plus', 'CP-UNC-TC21L5C-VMD-LQ'],
+  ['POE Switch', 'CP Plus', 'CP-ANW-GPM24G4F4-N40'],
+  ['UPS', 'Prostarm', 'CH2XS'],
 ];
 
 // First run only: item types, store, repair centres, field staff and police stations
 // from the old Excel sheet. Everything is editable under Masters.
 async function seed() {
   if (await ItemType.estimatedDocumentCount() > 0) return;
-  await ItemType.insertMany(ITEM_TYPES.map(([name, minStock, brand, model]) => ({ name, nameKey: name.toUpperCase(), minStock, brand, model })));
+  await ItemType.insertMany(ITEM_TYPES.map(([name, brand, model]) => ({ name, nameKey: name.toUpperCase(), brand, model })));
 
   const h = (name, kind, district = null) => ({ name, kind, district, key: holderKey(kind, name, district) });
   await Holder.insertMany([

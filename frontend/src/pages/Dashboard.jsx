@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context.jsx';
 import { api } from '../lib/api.js';
@@ -15,16 +16,36 @@ const COLS = [
 ];
 
 // One big card per item type: total, where the units are (bar + list), minimum stock.
-function ItemCard({ s: raw }) {
+// Counts from 0 up to n once, when the dashboard opens (skipped when the user prefers less motion).
+function useCountUp(n, ms = 900) {
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const [v, setV] = useState(reduce ? n : 0);
+  useEffect(() => {
+    if (reduce || !n) { setV(n); return undefined; }
+    let raf, start;
+    const tick = t => {
+      start ??= t;
+      const p = Math.min(1, (t - start) / ms);
+      setV(Math.round(n * (1 - (1 - p) ** 3))); // ease-out
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [n, ms, reduce]);
+  return v;
+}
+
+function ItemCard({ s: raw, index }) {
   const s = { ...raw, in_field: raw.with_staff + raw.installed };
+  const shown = useCountUp(s.total);
   const link = params => `/inventory?${qs({ type: s.id, ...params })}`;
   return (
-    <section className="card item-card">
+    <section className="card item-card" style={{ '--i': index }}>
       <div className="item-head">
         <Link to={link({})} className="item-name">{s.name}</Link>
       </div>
       <div className="item-total">
-        <span className="big">{s.total}</span>
+        <span className="big">{shown}</span>
         <span className="muted">units in use</span>
       </div>
 
@@ -42,12 +63,11 @@ function ItemCard({ s: raw }) {
         ))}
       </ul>
 
-      <div className="item-foot">
-        <span>
-          Min. stock <b>{s.min_stock || '—'}</b>
-        </span>
-        {s.scrapped > 0 && <Link to={link({ status: 'Scrapped' })}>{s.scrapped} scrapped</Link>}
-      </div>
+      {s.scrapped > 0 && (
+        <div className="item-foot">
+          <Link to={link({ status: 'Scrapped' })}>{s.scrapped} scrapped</Link>
+        </div>
+      )}
     </section>
   );
 }
@@ -126,7 +146,7 @@ export default function Dashboard() {
 
             <h2 className="section-title">Stock by item <span className="muted">· {sum('total')} units</span></h2>
             <div className="item-cards">
-              {types.map(s => <ItemCard key={s.id} s={s} />)}
+              {types.map((s, i) => <ItemCard key={s.id} s={s} index={i} />)}
             </div>
 
             <div className="grid-2 featured-row">

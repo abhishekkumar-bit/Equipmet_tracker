@@ -32,7 +32,15 @@ export function Select({ name, options, defaultValue, ...rest }) {
   );
 }
 
-export const Loading = () => <div className="loading">Loading…</div>;
+// Placeholder shapes while data loads (the screen-reader text says what is happening).
+export const Loading = () => (
+  <div className="skeleton" role="status">
+    <span className="visually-hidden">Loading…</span>
+    <div className="sk sk-title" />
+    <div className="sk-row"><div className="sk sk-block" /><div className="sk sk-block" /><div className="sk sk-block" /></div>
+    <div className="sk sk-line" /><div className="sk sk-line" /><div className="sk sk-line short" />
+  </div>
+);
 export const ErrorBox = ({ error }) => <div className="error-box">{error.message || String(error)}</div>;
 
 // Renders loading / error states, otherwise children(data).

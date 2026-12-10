@@ -44,7 +44,6 @@ export default function Masters() {
         <Field label="Standard model" hint="Filled in automatically on Add stock">
           <input name="model" defaultValue={t.model || ''} maxLength={80} />
         </Field>
-        <Field label="Minimum stock"><input name="min_stock" type="number" min="0" defaultValue={t.min_stock} /></Field>
       </>
     ),
     onSubmit: async d => { await api(`/api/item-types/${t.id}`, { method: 'PUT', body: d }); await done('Item type saved'); },
@@ -112,15 +111,15 @@ export default function Masters() {
 
       <section className="card">
         <h2>Item types</h2>
-        <p className="help">Minimum stock: the dashboard warns when working units in store fall below this number. Use 0 for no warning.</p>
+        <p className="help">The brand and model are filled in automatically when you add stock of that item.</p>
         <div className="table-wrap">
           <table className="compact">
-            <thead><tr><th>Name</th><th>Brand</th><th>Model</th><th className="num">Min. stock</th><th className="num">Units</th><th /></tr></thead>
+            <thead><tr><th>Name</th><th>Brand</th><th>Model</th><th className="num">Units</th><th /></tr></thead>
             <tbody>
               {meta.itemTypes.map(t => (
                 <tr key={t.id}>
                   <td>{t.name}</td><td>{t.brand}</td><td className="mono">{t.model}</td>
-                  <td className="num">{t.min_stock}</td><td className="num">{t.units}</td>
+                  <td className="num">{t.units}</td>
                   <td className="actions-cell">
                     <button className="btn small" type="button" onClick={() => editType(t)}>Edit</button>{' '}
                     <button className="btn small" type="button"
@@ -138,7 +137,6 @@ export default function Masters() {
           <Field label="New item type"><input name="name" placeholder="e.g. NVR, Hard disk" required maxLength={60} /></Field>
           <Field label="Brand"><input name="brand" maxLength={80} /></Field>
           <Field label="Model"><input name="model" maxLength={80} /></Field>
-          <Field label="Min. stock"><input name="min_stock" type="number" min="0" defaultValue="0" /></Field>
           <button className="btn primary" type="submit">Add</button>
         </form>
       </section>

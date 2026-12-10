@@ -37,7 +37,7 @@ r.get('/meta', async (req, res) => {
   const count = (rows, key) => rows.find(x => String(x._id) === key)?.n || 0;
   res.json({
     itemTypes: types.map(t => ({
-      id: String(t._id), name: t.name, min_stock: t.minStock, brand: t.brand, model: t.model, units: count(typeCounts, String(t._id)),
+      id: String(t._id), name: t.name, brand: t.brand, model: t.model, units: count(typeCounts, String(t._id)),
     })),
     holders: holders.map(h => ({
       id: String(h._id), name: h.name, kind: h.kind, district: h.district, block: h.block, code: h.code,
@@ -66,7 +66,7 @@ r.get('/dashboard', async (req, res) => {
   const holderById = new Map(holders.map(h => [String(h._id), h]));
 
   const summary = types.map(t => {
-    const s = { id: String(t._id), name: t.name, min_stock: t.minStock, store_working: 0, store_faulty: 0,
+    const s = { id: String(t._id), name: t.name, store_working: 0, store_faulty: 0,
       with_staff: 0, installed: 0, under_repair: 0, scrapped: 0 };
     for (const c of counts.filter(c => String(c._id.t) === String(t._id))) {
       const st = statusOf(c._id.c, c._id.k);
@@ -77,7 +77,6 @@ r.get('/dashboard', async (req, res) => {
       else if (st === 'Scrapped') s.scrapped += c.n;
     }
     s.total = s.store_working + s.store_faulty + s.with_staff + s.installed + s.under_repair;
-    s.low = t.minStock > 0 && s.store_working < t.minStock;
     return s;
   });
 

@@ -2,19 +2,30 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context.jsx';
 import { ScanIndicator, ScannerProvider, beep, findBySerial } from '../scanner.jsx';
+import Icon from './Icon.jsx';
 
 const NAV = [
-  { to: '/', label: 'Dashboard', end: true },
-  { to: '/inventory', label: 'Inventory' },
-  { to: '/movements', label: 'Movement log' },
+  { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
+  { to: '/inventory', label: 'Inventory', icon: 'inventory' },
+  { to: '/movements', label: 'Movement log', icon: 'log' },
   { section: 'Admin', admin: true },
-  { to: '/record', label: 'Record movement', admin: true },
-  { to: '/add', label: 'Add stock', admin: true },
-  { to: '/masters', label: 'Masters', admin: true },
-  { to: '/users', label: 'Users', admin: true },
+  { to: '/record', label: 'Record movement', icon: 'move', admin: true },
+  { to: '/add', label: 'Add stock', icon: 'add', admin: true },
+  { to: '/masters', label: 'Masters', icon: 'masters', admin: true },
+  { to: '/users', label: 'Users', icon: 'users', admin: true },
   { section: 'Account' },
-  { to: '/account', label: 'My account' },
+  { to: '/account', label: 'My account', icon: 'account' },
 ];
+
+// The brand mark: a camera lens.
+const Lens = () => (
+  <svg className="lens" viewBox="0 0 32 32" aria-hidden="true">
+    <circle cx="16" cy="16" r="12.5" className="lens-ring" />
+    <circle cx="16" cy="16" r="7.5" className="lens-iris" />
+    <circle cx="16" cy="16" r="3" className="lens-pupil" />
+    <circle cx="19.5" cy="12.5" r="1.4" className="lens-glint" />
+  </svg>
+);
 
 export default function Layout() {
   const { me, isAdmin, logout, toast, openDialog } = useApp();
@@ -49,23 +60,54 @@ export default function Layout() {
     }
   };
 
+  const initials = me.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
   return (
     <ScannerProvider fallback={openScanned}>
-      <header className="topbar">
-        <button className="btn small nav-toggle" type="button" aria-label="Menu" onClick={() => setOpen(o => !o)}>☰</button>
-        <div className="brand">Equipment Tracker<small>Cameras · POE · UPS</small></div>
-        <div className="spacer" />
-        <ScanIndicator />
-        <div className="who">{me.name}<span className="role-badge">{me.role}</span></div>
-        <button className="btn small" type="button" onClick={logout}>Log out</button>
-      </header>
-      <div className="layout">
-        <nav className={`sidebar ${open ? 'open' : ''}`}>
-          {NAV.filter(n => !n.admin || isAdmin).map(n => (n.section
-            ? <div key={n.section} className="nav-sep">{n.section}</div>
-            : <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>))}
+      <div className="shell">
+        <nav className={`sidebar ${open ? 'open' : ''}`} aria-label="Main">
+          <div className="brand">
+            <Lens />
+            <div>
+              <div className="brand-name">Equipment Tracker</div>
+              <div className="brand-sub">Cameras, POE switches and UPS</div>
+            </div>
+          </div>
+          <div className="nav-list">
+            {NAV.filter(n => !n.admin || isAdmin).map(n => (n.section
+              ? <div key={n.section} className="nav-sep">{n.section}</div>
+              : (
+                <NavLink key={n.to} to={n.to} end={n.end}>
+                  <Icon name={n.icon} />
+                  <span>{n.label}</span>
+                </NavLink>
+              )))}
+          </div>
+          <div className="me-card">
+            <span className="avatar" aria-hidden="true">{initials}</span>
+            <div className="me-text">
+              <div className="me-name">{me.name}</div>
+              <div className="me-role">{me.role === 'admin' ? 'Administrator' : 'Engineer'}</div>
+            </div>
+          </div>
         </nav>
-        <main className="view"><Outlet /></main>
+        {open && <div className="scrim" onClick={() => setOpen(false)} aria-hidden="true" />}
+
+        <div className="main-col">
+          <header className="topbar">
+            <button className="icon-btn nav-toggle" type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+              <Icon name="menu" size={20} />
+            </button>
+            <div className="topbar-brand"><Lens /> Equipment Tracker</div>
+            <div className="spacer" />
+            <ScanIndicator />
+            <button className="btn ghost logout" type="button" onClick={logout}>
+              <Icon name="logout" size={17} /><span>Log out</span>
+            </button>
+          </header>
+          {/* key: each page fades in when you navigate to it */}
+          <main className="view" key={location.pathname}><Outlet /></main>
+        </div>
       </div>
     </ScannerProvider>
   );

@@ -29,7 +29,6 @@ const Session = model('Session', sessionSchema);
 const ItemType = model('ItemType', new Schema({
   name: { type: String, required: true },
   nameKey: { type: String, required: true, unique: true },
-  minStock: { type: Number, default: 0, min: 0 }, // warn when working units in store fall below this
   brand: { type: String, default: null }, // standard brand and model, filled in on Add stock
   model: { type: String, default: null },
 }, opts));
