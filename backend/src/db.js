@@ -40,11 +40,20 @@ async function runWrite(fn) {
   }
 }
 
+// Settings are read on most requests and change rarely: keep them in memory (one server process).
+const settingCache = new Map();
 async function getSetting(key, fallback) {
-  const s = await Setting.findById(key).lean();
-  return s ? s.value : fallback;
+  if (!settingCache.has(key)) {
+    const s = await Setting.findById(key).lean();
+    settingCache.set(key, s ? s.value : undefined);
+  }
+  const v = settingCache.get(key);
+  return v === undefined ? fallback : v;
 }
-const setSetting = (key, value) => Setting.updateOne({ _id: key }, { $set: { value } }, { upsert: true });
+async function setSetting(key, value) {
+  await Setting.updateOne({ _id: key }, { $set: { value } }, { upsert: true });
+  settingCache.set(key, value);
+}
 
 // [name, standard brand, standard model]
 const ITEM_TYPES = [

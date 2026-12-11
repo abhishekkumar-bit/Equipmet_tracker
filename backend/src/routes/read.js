@@ -34,7 +34,9 @@ r.get('/meta', async (req, res) => {
     Unit.distinct('brand', { brand: { $ne: null } }),
     getSetting('repair_alert_days', 30),
   ]);
-  const count = (rows, key) => rows.find(x => String(x._id) === key)?.n || 0;
+  const toMap = rows => new Map(rows.map(x => [String(x._id), x.n]));
+  const maps = new Map([[typeCounts, toMap(typeCounts)], [holderCounts, toMap(holderCounts)], [siteCounts, toMap(siteCounts)]]);
+  const count = (rows, key) => maps.get(rows).get(key) || 0;
   res.json({
     itemTypes: types.map(t => ({
       id: String(t._id), name: t.name, brand: t.brand, model: t.model, units: count(typeCounts, String(t._id)),

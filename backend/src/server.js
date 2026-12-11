@@ -5,6 +5,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true
 
 const express = require('express');
 const cors = require('cors');
+const compression = require('compression');
 const { connect } = require('./db');
 const { authRouter, requireAuth } = require('./auth');
 const readRoutes = require('./routes/read');
@@ -28,6 +29,11 @@ function createApp() {
     });
     next();
   });
+
+  app.use(compression()); // gzip: the station list in /api/meta shrinks about 8 times
+
+  // Health check for an uptime pinger (keeps a free Render instance awake). No login, no data.
+  app.get('/api/health', (req, res) => res.json({ ok: true }));
 
   if (process.env.CORS_ORIGIN) {
     const origins = process.env.CORS_ORIGIN.split(',').map(s => s.trim()).filter(Boolean);

@@ -63,7 +63,13 @@ router.post('/logout', async (req, res) => {
 
 async function requireAuth(req, res, next) {
   const t = parseCookies(req.headers.cookie).sid;
-  const s = t && await Session.findOne({ tokenHash: sha256(t), expiresAt: { $gt: new Date() } }).populate('user').lean();
+  // One round trip to the database: the session joined with its user.
+  const [s] = t ? await Session.aggregate([
+    { $match: { tokenHash: sha256(t), expiresAt: { $gt: new Date() } } },
+    { $limit: 1 },
+    { $lookup: { from: User.collection.name, localField: 'user', foreignField: '_id', as: 'user' } },
+    { $set: { user: { $first: '$user' } } },
+  ]) : [];
   if (!s || !s.user || !s.user.active) return res.status(401).json({ error: 'Please log in' });
   req.user = { ...publicUser(s.user), _id: s.user._id };
   req.sessionHash = s.tokenHash;
