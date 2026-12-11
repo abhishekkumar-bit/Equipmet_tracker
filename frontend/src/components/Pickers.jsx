@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context.jsx';
 import { KIND, KIND_PLURAL } from '../lib/format.js';
+import { useDropFit } from '../lib/dropFit.js';
 
 const MAX_OPTIONS = 80;
 const up = s => String(s || '').trim().toUpperCase();
@@ -29,6 +30,7 @@ export function SearchSelect({
   const [active, setActive] = useState(0);
   const listId = useId();
   const listRef = useRef(null);
+  const { anchorRef, listClass, listStyle } = useDropFit(open && !disabled);
 
   const current = options.find(o => o.value === value);
   const term = q.trim().toLowerCase();
@@ -67,7 +69,7 @@ export function SearchSelect({
   };
 
   return (
-    <div className="combo select-combo">
+    <div className="combo select-combo" ref={anchorRef}>
       <input
         id={id}
         role="combobox"
@@ -95,7 +97,7 @@ export function SearchSelect({
         ? <button type="button" className="combo-clear" aria-label="Clear" onMouseDown={e => { e.preventDefault(); onChange(''); }}>×</button>
         : <span className="combo-caret" aria-hidden="true">▾</span>}
       {open && !disabled && (
-        <ul className="combo-list" id={listId} role="listbox" ref={listRef}>
+        <ul className={listClass} style={listStyle} id={listId} role="listbox" ref={listRef}>
           {shown.length ? shown.map((o, i) => (
             <li key={o.value} id={`${listId}-${i}`} role="option" aria-selected={o.value === value}
               className={`${i === active ? 'active' : ''} ${o.value === value ? 'chosen' : ''}`}

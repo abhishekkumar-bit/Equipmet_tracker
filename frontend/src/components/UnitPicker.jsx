@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { CondChip, StatusChip } from './ui.jsx';
+import { useDropFit } from '../lib/dropFit.js';
 
 const MAX_OPTIONS = 60;
 
@@ -15,6 +16,7 @@ export default function UnitPicker({ units, selected, onChange, placeholder = 'S
   const inputRef = useRef(null);
   const arrowed = useRef(false); // the user picked an option with the arrow keys
   const listId = useId();
+  const { anchorRef, listClass, listStyle } = useDropFit(open);
 
   const chosenIds = useMemo(() => new Set(selected.map(u => u.id)), [selected]);
   const term = q.trim().toLowerCase();
@@ -65,7 +67,7 @@ export default function UnitPicker({ units, selected, onChange, placeholder = 'S
 
   return (
     <div className="unit-picker">
-      <div className="combo">
+      <div className="combo" ref={anchorRef}>
         <input
           ref={inputRef}
           role="combobox"
@@ -85,7 +87,7 @@ export default function UnitPicker({ units, selected, onChange, placeholder = 'S
         />
         <span className="combo-caret" aria-hidden="true">▾</span>
         {open && (
-          <ul className="combo-list" id={listId} role="listbox">
+          <ul className={listClass} style={listStyle} id={listId} role="listbox">
             {options.length ? options.map((u, i) => (
               <li
                 key={u.id}

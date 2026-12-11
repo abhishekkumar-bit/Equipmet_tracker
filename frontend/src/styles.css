@@ -139,7 +139,8 @@ b, strong { font-weight: 600; }
 .nav-toggle { display: none; }
 .logout { color: var(--ink-2); }
 
-main.view { flex: 1; width: 100%; max-width: 1400px; padding: 24px 28px 72px; }
+main.view { flex: 1; width: 100%; max-width: 1400px; padding: 24px 28px 28px; }
+main.view > :last-child { margin-bottom: 0; }
 .scrim { display: none; }
 
 /* ==========================================================================
@@ -537,6 +538,7 @@ details.more[open] summary { margin-bottom: 12px; }
   box-shadow: var(--float); width: max(100%, 560px);
   animation: menu-in .12s var(--ease);
 }
+.combo-list.up { top: auto; bottom: calc(100% + 4px); }
 .combo-list li { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 7px 10px; border-radius: var(--r-sm); cursor: pointer; font-size: 13.5px; }
 .combo-list li.active { background: var(--blue-soft); }
 .combo-list li.combo-empty { color: var(--muted); cursor: default; }
@@ -598,7 +600,7 @@ details.more[open] summary { margin-bottom: 12px; }
   .topbar-brand { display: inline-flex; }
   .scan-indicator { display: none; }
   .logout span { display: none; }
-  main.view { padding: 18px 14px 64px; }
+  main.view { padding: 18px 14px 24px; }
   .filters input, .filters select { flex: 1 1 140px; }
   .sk-row { grid-template-columns: 1fr; }
 }
