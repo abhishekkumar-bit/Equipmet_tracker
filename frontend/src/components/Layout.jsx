@@ -7,9 +7,9 @@ import Icon from './Icon.jsx';
 const NAV = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
   { to: '/inventory', label: 'Inventory', icon: 'inventory' },
-  { to: '/movements', label: 'Movement log', icon: 'log' },
+  { to: '/movements', label: 'Dispatch log', icon: 'log' },
   { section: 'Admin', admin: true },
-  { to: '/record', label: 'Record movement', icon: 'move', admin: true },
+  { to: '/record', label: 'New dispatch', icon: 'move', admin: true },
   { to: '/add', label: 'Add stock', icon: 'add', admin: true },
   { to: '/masters', label: 'Masters', icon: 'masters', admin: true },
   { to: '/users', label: 'Users', icon: 'users', admin: true },

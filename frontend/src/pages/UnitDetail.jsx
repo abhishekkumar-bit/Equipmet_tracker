@@ -23,7 +23,7 @@ export default function UnitDetail() {
             <Field label="Brand"><input name="brand" defaultValue={u.brand || ''} maxLength={80} required /></Field>
             <Field label="Model"><input name="model" defaultValue={u.model || ''} maxLength={80} required /></Field>
             <Field label="Notes"><input name="notes" defaultValue={u.notes || ''} maxLength={500} /></Field>
-            <p className="hint">To change who holds it or its condition, use “Record movement” so the history stays correct.</p>
+            <p className="hint">To change who holds it or its condition, use “New dispatch” so the history stays correct.</p>
           </>
         ),
         onSubmit: async data => {
@@ -49,7 +49,7 @@ export default function UnitDetail() {
             <StatusChip status={u.status} /> <CondChip condition={u.condition} />
             {isAdmin && (
               <div className="head-actions">
-                <Link className="btn primary" to={`/record?${qs({ serial: u.serial })}`}>Record movement</Link>
+                <Link className="btn primary" to={`/record?${qs({ serial: u.serial })}`}>New dispatch</Link>
                 <button className="btn" type="button" onClick={edit}>Edit</button>
                 <button className="btn" type="button" onClick={remove}>Delete</button>
               </div>

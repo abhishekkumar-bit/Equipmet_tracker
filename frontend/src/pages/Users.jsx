@@ -59,7 +59,7 @@ export default function Users() {
       <section className="card">
         <h2>Create login</h2>
         <p className="help">
-          <b>Engineers</b> can only view the dashboard, inventory and movement log. They cannot add, change, delete or export anything.{' '}
+          <b>Engineers</b> can only view the dashboard, inventory and dispatch log. They cannot add, change, delete or export anything.{' '}
           <b>Admins</b> can do everything.
         </p>
         <form className="inline-form" onSubmit={create}>

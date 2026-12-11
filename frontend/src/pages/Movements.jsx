@@ -18,7 +18,7 @@ export default function Movements() {
 
   return (
     <>
-      <PageHead title="Movement log">
+      <PageHead title="Dispatch log">
         {isAdmin && <div className="head-actions"><a className="btn" href={apiUrl(`/api/export/movements.csv?${key}`)}>Export CSV</a></div>}
       </PageHead>
       <form key={key} id="movFilters" className="card filters"

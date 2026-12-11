@@ -219,7 +219,7 @@ export default function RecordMovement() {
 
   return (
     <>
-      <PageHead title="Record movement" />
+      <PageHead title="New dispatch" />
       <form onSubmit={save}>
         <section className="card step">
           <h2><span className="step-no">1</span> Device type</h2>

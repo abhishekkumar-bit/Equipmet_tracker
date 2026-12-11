@@ -108,7 +108,7 @@ export default function Dashboard() {
     <>
       <PageHead title="Dashboard">
         <span className="muted">as of {fmtDate(todayStr())}</span>
-        {isAdmin && <div className="head-actions"><Link className="btn primary" to="/record">Record movement</Link></div>}
+        {isAdmin && <div className="head-actions"><Link className="btn primary" to="/record">New dispatch</Link></div>}
       </PageHead>
       <Loaded state={state}>{d => {
         const types = d.summary;
@@ -135,7 +135,7 @@ export default function Dashboard() {
                   <span className="featured-badge">Latest {d.recent.length}</span>
                 </div>
                 <MovementTable rows={d.recent} compact />
-                <p className="featured-foot"><Link to="/movements">Full movement log →</Link></p>
+                <p className="featured-foot"><Link to="/movements">Full dispatch log →</Link></p>
               </section>
               <section className="card featured f-field">
                 <div className="featured-head">
